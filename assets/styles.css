@@ -380,6 +380,6 @@ h1,h2,.brand{font-family:Sora,Lexend,sans-serif;font-weight:700}
 #campus-list button{display:block;width:100%;text-align:left;color:#232527;background:white;padding:10px;border:0}
 #campus-list button:hover,#campus-list button:focus-visible,#campus-list button[aria-pressed=true]{background:#e9efff}
 #selected-card{position:relative;isolation:isolate;overflow:hidden;height:clamp(180px,31vh,280px);border:1px solid #707580;border-radius:4px}
-#campus-photo{width:100%;height:100%;object-fit:cover;filter:blur(2px);transform:scale(1.02)}
+#campus-photo{width:100%;height:100%;object-fit:cover;filter:blur(1px);transform:scale(1.02)}
 #selected-card>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;padding:20px;background:linear-gradient(transparent 32%,#10151ae8)}
 #campus-title{font-size:23px}#campus-city{font-size:14px;color:#e2e5ea;margin:2px 0}
