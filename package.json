@@ -1,0 +1,13 @@
+{
+  "name": "accessroute",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Key-free campus route previews for GitHub Pages",
+  "scripts": {
+    "dev": "node scripts/serve.mjs --base /accessroute/",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {"node": ">=22"}
+}

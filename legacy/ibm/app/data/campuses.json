@@ -1,0 +1,38 @@
+[
+  {
+    "id": "iu-bloomington",
+    "name": "Indiana University",
+    "campus": "Bloomington",
+    "location": "Bloomington, Indiana",
+    "short_name": "IU Bloomington",
+    "initials": "IU",
+    "color": "#8f2430",
+    "center": [39.1718, -86.5198],
+    "bounds": [-86.5340, 39.1600, -86.5030, 39.1910],
+    "map_url": "https://map.iu.edu/iub/index.html"
+  },
+  {
+    "id": "purdue-west-lafayette",
+    "name": "Purdue University",
+    "campus": "West Lafayette",
+    "location": "West Lafayette, Indiana",
+    "short_name": "Purdue West Lafayette",
+    "initials": "PU",
+    "color": "#74602d",
+    "center": [40.4280, -86.9220],
+    "bounds": [-86.9435, 40.4178, -86.9105, 40.4403],
+    "map_url": "https://www.purdue.edu/campus-map/"
+  },
+  {
+    "id": "butler-indianapolis",
+    "name": "Butler University",
+    "campus": "Indianapolis",
+    "location": "Indianapolis, Indiana",
+    "short_name": "Butler University",
+    "initials": "BU",
+    "color": "#294864",
+    "center": [39.8390, -86.1709],
+    "bounds": [-86.1795, 39.8302, -86.1603, 39.8475],
+    "map_url": "https://www.butler.edu/about-butler/maps-directions/"
+  }
+]

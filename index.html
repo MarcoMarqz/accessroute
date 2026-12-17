@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101922">
+  <title>AccessRoute — Find your way around campus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700&amp;family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/vendor/leaflet.css">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/vendor/maplibre-gl.css">
+  <script defer src="./assets/vendor/maplibre-gl.js"></script>
+  <script defer src="./assets/vendor/leaflet.js"></script>
+  <script type="module" src="./assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v5a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4v-5"/><path d="m15 10 3-3 3 3"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-location" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5M12 12 3 7m9 5v10"/></symbol>
+  </defs></svg>
+
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="AccessRoute home"><span class="brand-mark"><svg><use href="#icon-route"/></svg></span><span>AccessRoute</span></a>
+    <span class="descriptor">Campus route planner</span>
+    <nav aria-label="Route progress"><button id="change-campus" aria-current="step">01 Choose campus</button><button id="plan-step" disabled>02 Plan route</button><span id="review-step">03 Review route</span></nav>
+  </header>
+
+  <main id="main-content">
+    <section id="campus-screen" class="campus-screen" aria-labelledby="welcome-title">
+      <h1 id="welcome-title" tabindex="-1">Choose your campus</h1>
+      <p>Find your campus to start planning a walk.</p>
+      <details id="campus-menu"><summary id="campus-choice" aria-label="Choose university">Select university</summary>
+        <div class="campus-options"><label for="campus-search" class="sr-only">Search universities by name or city</label>
+        <input id="campus-search" type="search" placeholder="Search by university or city" autocomplete="off">
+        <div id="campus-list"></div><p id="no-match" role="status" hidden>No matching universities.</p></div>
+      </details>
+      <article id="selected-card" hidden><img id="campus-photo" alt=""><div><h2 id="campus-title"></h2><p id="campus-city"></p></div></article>
+      <p id="campus-load-status" role="status"></p><button id="retry-campuses" class="btn secondary" hidden>Try again</button>
+      <button id="continue" class="btn primary" hidden>Continue</button>
+    </section>
+
+    <section id="workspace" class="workspace" hidden aria-label="Campus route planner">
+      <aside id="panel" aria-label="Route planning">
+        <form id="route-form" class="panel-section">
+          <span class="eyebrow"><span id="campus-name"></span></span>
+          <div class="planner-title-row"><h1 id="planner-title" tabindex="-1">Plan a route</h1></div>
+          <p class="intro muted">Search for a campus place or pick it on the map.</p>
+          <div class="field-block">
+            <div class="label-row"><label for="origin-input"><span class="field-marker" aria-hidden="true">A</span>From</label><button type="button" id="btn-geo-start" class="text-button">Use my location</button></div>
+            <div class="search-row"><input id="origin-input" type="search" placeholder="Building or campus location" autocomplete="off" aria-controls="origin-results"><button class="btn search-button secondary" type="button" id="search-start" aria-label="Search for starting point"><svg class="icon"><use href="#icon-search"/></svg></button></div>
+            <div id="origin-results" class="search-results" aria-label="Starting point search results" hidden></div>
+            <button type="button" class="text-button map-pick" id="pick-start">Pick starting point on map</button>
+          </div>
+          <div class="field-block">
+            <div class="label-row"><label for="dest-input"><span class="field-marker destination-marker" aria-hidden="true">B</span>To</label><button type="button" class="text-button" id="swap-locations" disabled>Swap locations</button></div>
+            <div class="search-row"><input id="dest-input" type="search" placeholder="Where you want to go" autocomplete="off" aria-controls="dest-results"><button class="btn search-button secondary" type="button" id="search-end" aria-label="Search for destination"><svg class="icon"><use href="#icon-search"/></svg></button></div>
+            <div id="dest-results" class="search-results" aria-label="Destination search results" hidden></div>
+            <button type="button" class="text-button map-pick" id="pick-end">Pick destination on map</button>
+          </div>
+          <button id="sample" class="btn secondary full" type="button">Try the sample walk</button>
+          <fieldset class="modes"><legend>Route preference</legend><label><input type="radio" name="mode" value="foot-walking" checked>Walking</label><label><input type="radio" name="mode" value="wheelchair">Avoid mapped stairs</label></fieldset>
+          <button class="btn primary full find-route" id="btn-route" type="submit" disabled>Find route</button>
+          <p id="route-help" class="field-help">Choose a starting point and destination.</p>
+          <p id="route-error" class="inline-error" role="alert" hidden></p>
+        </form>
+        <section id="summary-section" class="panel-section" aria-labelledby="summary-title" hidden>
+          <div class="section-title"><h2 id="summary-title">Review route</h2><span id="route-mode" class="muted"></span></div>
+          <p id="endpoints"></p><div class="route-stats"><div><span class="small-label">Distance</span><strong id="distance-stat"></strong></div><div><span class="small-label">Estimated time</span><strong id="time-stat"></strong></div></div>
+          <p id="elevation-stat" class="muted"></p>
+          <div id="route-warnings"></div>
+          <button id="open-preview" class="btn primary full"><svg class="icon"><use href="#icon-cube"/></svg>Preview in 3D</button>
+          <button id="edit" class="btn secondary full">Edit route</button>
+        </section>
+        <details id="steps-section" class="panel-section directions" hidden><summary>Route details</summary><ol id="steps-list"></ol></details>
+        
+      </aside>
+      <div id="map-wrap">
+        <div class="map-toolbar"><span id="map-campus-label">Campus map</span><div class="map-actions"><button class="btn secondary" id="fit-campus">View campus</button><button class="btn secondary icon-button" id="map-location" aria-label="Use my location as starting point" title="Use my location as starting point"><svg class="icon"><use href="#icon-location"/></svg></button></div></div>
+        <div id="map" aria-label="Campus map. Search fields can be used without interacting with the map."></div>
+        <p id="map-hint" class="map-hint" role="status">Choose your starting point to begin.</p>
+        <p id="map-error" class="map-error" role="alert" hidden></p>
+      </div>
+    </section>
+  </main><footer class="credits"><a href="./assets/PHOTO-CREDITS.txt">Campus photo credits</a></footer>
+
+  <section id="preview-panel" class="preview-panel" role="dialog" aria-modal="true" aria-labelledby="preview-title" hidden>
+    <header class="preview-header"><div><h2 id="preview-title">Your route in 3D</h2><p id="scene-detail">Simple campus simulation</p></div><div class="preview-actions"><button id="btn-fullscreen" class="btn secondary" aria-pressed="false"><svg class="icon"><use href="#icon-expand"/></svg><span>Full screen</span></button><button id="btn-close-preview" class="btn icon-button secondary" aria-label="Close 3D preview"><svg class="icon"><use href="#icon-close"/></svg></button></div></header>
+    <div class="scene-toolbar"><label for="preview-view">View</label><select id="preview-view"><option value="campus">Campus view</option><option value="walk">Walk through</option></select><span>Drag the timeline to explore</span></div><div id="preview-stage" class="preview-stage"><canvas id="three-canvas" aria-label="Simple campus scene with mapped buildings, paths and a moving route marker"></canvas><canvas id="fallback-canvas" aria-label="Perspective campus scene with buildings, paths and a moving route marker" hidden></canvas><span id="preview-mode-note" class="compatibility-note" hidden>Compatibility view</span><p id="preview-status" class="preview-status" role="status">Loading 3D preview…</p><a id="scene-credit" class="scene-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><span class="preview-legend"><span class="legend-start"></span>Start<span class="legend-end"></span>Destination</span></div>
+    <div class="playback"><div class="playback-heading"><label for="route-slider">Explore any point</label><output id="route-position" for="route-slider">0%</output></div><input id="route-slider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position along route" disabled><div class="playback-row"><div class="playback-buttons"><button id="btn-play" class="btn primary" disabled>Play</button><button id="btn-restart" class="btn secondary" disabled>Restart</button></div><span id="preview-distance" class="muted"></span></div><p id="preview-instruction" class="preview-instruction">Drag the slider to move forward or back.</p></div>
+  </section>
+  <div id="preview-backdrop" class="preview-backdrop" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
